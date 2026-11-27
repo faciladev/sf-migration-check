@@ -1,5 +1,7 @@
 # sf-migration-check
 
+[![tests](https://github.com/faciladev/sf-migration-check/actions/workflows/test.yml/badge.svg)](https://github.com/faciladev/sf-migration-check/actions/workflows/test.yml)
+
 Two checks I want on every Salesforce data migration:
 
 1. **Before the load:** which records will Salesforce refuse, and why? Run it on the source
