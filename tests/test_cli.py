@@ -37,6 +37,23 @@ class CliTest(unittest.TestCase):
         report = (self.out / "reconcile.md").read_text()
         self.assertIn("not explained (1):** `P-2005`", report)
 
+    def test_reconcile_with_exclusions_and_counts(self):
+        code, _ = quiet(["reconcile", "-m", str(EXAMPLES / "mapping.json"),
+                         "-t", str(EXAMPLES / "target"), "-o", str(self.out),
+                         "--exclusions", str(EXAMPLES / "exclusions.csv"),
+                         "--counts", str(EXAMPLES / "counts.csv")])
+        self.assertEqual(code, 1)
+        report = (self.out / "reconcile.md").read_text()
+        self.assertIn("Closed in 2024", report)
+        self.assertIn("**differs from member database**", report)
+
+    def test_handcheck_writes_sheet_and_guide(self):
+        code, _ = quiet(["handcheck", "-m", str(EXAMPLES / "mapping.json"),
+                         "-t", str(EXAMPLES / "target"), "-o", str(self.out), "--seed", "1"])
+        self.assertEqual(code, 0)
+        self.assertIn("matches_source_system", (self.out / "hand-check.csv").read_text())
+        self.assertIn("in the source system itself", (self.out / "hand-check.md").read_text())
+
     def test_bad_input_exits_2(self):
         code, err = quiet(["simulate", "-m", str(self.out / "nope.json")])
         self.assertEqual(code, 2)

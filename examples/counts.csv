@@ -1,0 +1,7 @@
+stage,object,count
+member database,Account,10
+@csv,Account,
+@salesforce,Account,
+member database,Contact,29
+@csv,Contact,
+@salesforce,Contact,

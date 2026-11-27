@@ -10,6 +10,7 @@ import csv
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .chain import Chain
 from .reconcile import ObjectRecon
 from .simulate import CODES, ObjectSim
 
@@ -24,17 +25,21 @@ def simulate_summary(results: dict[str, ObjectSim]) -> str:
     lines = []
     for r in results.values():
         mark = "ok  " if r.ok else "FAIL"
-        lines.append(f"{mark} {r.name}: {r.clean} of {r.total} records would insert cleanly")
+        line = f"{mark} {r.name}: {r.clean} of {r.total - r.excluded} records would insert cleanly"
+        if r.excluded:
+            line += f" ({r.excluded} excluded on purpose)"
+        lines.append(line)
     return "\n".join(lines)
 
 
 def write_simulate(results: dict[str, ObjectSim], out: Path, *, show_values: bool = False) -> None:
     out.mkdir(parents=True, exist_ok=True)
     md = [f"# Load simulation\n\n{_stamp()}. Nothing was written to Salesforce.\n"]
-    md.append("| Object | Source records | Would insert | Would fail |")
-    md.append("| --- | ---: | ---: | ---: |")
+    md.append("| Object | Source records | Excluded | Would insert | Would fail |")
+    md.append("| --- | ---: | ---: | ---: | ---: |")
     for r in results.values():
-        md.append(f"| {r.name} | {r.total:,} | {r.clean:,} | {r.total - r.clean:,} |")
+        fail = r.total - r.excluded - r.clean
+        md.append(f"| {r.name} | {r.total:,} | {r.excluded:,} | {r.clean:,} | {fail:,} |")
     for r in results.values():
         if not r.counts:
             continue
@@ -68,11 +73,21 @@ def _split_missing(r: ObjectRecon, predicted: dict[str, set[str]] | None) -> tup
 def reconcile_summary(
     results: dict[str, ObjectRecon], allow_extra: bool = False,
     predicted: dict[str, set[str]] | None = None,
+    chains: dict[str, Chain] | None = None,
 ) -> str:
     lines = []
     for r in results.values():
-        mark = "ok  " if r.ok(allow_extra) else "FAIL"
+        chain = (chains or {}).get(r.name)
+        good = r.ok(allow_extra) and (chain is None or chain.ok)
+        mark = "ok  " if good else "FAIL"
         bits = [f"{r.matched} of {r.source_records} matched"]
+        if chain is not None and not chain.ok:
+            i = chain.first_break
+            bits.append(f"count chain breaks at {chain.stages[i].name}")
+        if r.excluded:
+            bits.append(f"{len(r.excluded)} excluded")
+        if r.excluded_but_loaded:
+            bits.append(f"{len(r.excluded_but_loaded)} excluded but loaded")
         if r.missing:
             explained, unexplained = _split_missing(r, predicted)
             bits.append(f"{len(r.missing)} missing ({len(unexplained)} not predicted by simulate)"
@@ -92,23 +107,49 @@ def write_reconcile(
     results: dict[str, ObjectRecon], out: Path, *,
     allow_extra: bool = False, sample: int | None = None, show_values: bool = False,
     predicted: dict[str, set[str]] | None = None,
+    chains: dict[str, Chain] | None = None,
 ) -> None:
+    chains = chains or {}
     out.mkdir(parents=True, exist_ok=True)
     md = [f"# Reconciliation\n\n{_stamp()}. Read-only: compares exports, writes nothing to Salesforce.\n"]
-    md.append("| Object | Source | Salesforce | Matched | Missing | Extra | Duplicate keys | Result |")
-    md.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
+    md.append("| Object | Source | Salesforce | Matched | Excluded | Missing | Extra | Duplicate keys | Result |")
+    md.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
     for r in results.values():
         dups = len(r.duplicate_source_keys) + len(r.duplicate_target_keys)
+        good = r.ok(allow_extra) and (r.name not in chains or chains[r.name].ok)
         md.append(
             f"| {r.name} | {r.source_records:,} | {r.target_records:,} | {r.matched:,} | "
-            f"{len(r.missing):,} | {len(r.extra):,} | {dups:,} | "
-            f"{'pass' if r.ok(allow_extra) else '**fail**'} |"
+            f"{len(r.excluded):,} | {len(r.missing):,} | {len(r.extra):,} | {dups:,} | "
+            f"{'pass' if good else '**fail**'} |"
         )
     if allow_extra:
         md.append("\nRecords in Salesforce that the migration didn't create are allowed (`--allow-extra`).")
 
     for r in results.values():
         md.append(f"\n## {r.name}\n")
+        if r.name in chains:
+            md += _chain_table(chains[r.name])
+        if r.excluded_but_loaded:
+            md.append(
+                f"**On the exclusions list but in Salesforce ({len(r.excluded_but_loaded)}):** "
+                f"{_keys(r.excluded_but_loaded)}. Either the decision changed and the list "
+                f"is out of date, or the load ignored it.\n"
+            )
+        if r.unknown_exclusions:
+            md.append(
+                f"On the exclusions list but not in the source ({len(r.unknown_exclusions)}): "
+                f"{_keys(r.unknown_exclusions)}. Check these keys for typos.\n"
+            )
+        if r.excluded:
+            by_reason: dict[str, list[str]] = {}
+            for k, reason in r.excluded.items():
+                by_reason.setdefault(reason, []).append(k)
+            md.append(f"Left out on purpose ({len(r.excluded)}):\n")
+            md.append("| Reason | Records | Keys |")
+            md.append("| --- | ---: | --- |")
+            for reason, keys in sorted(by_reason.items(), key=lambda x: -len(x[1])):
+                md.append(f"| {reason.replace('|', '/')} | {len(keys):,} | {_keys(keys, 5)} |")
+            md.append("")
         if r.missing and predicted is not None:
             explained, unexplained = _split_missing(r, predicted)
             if unexplained:
@@ -116,7 +157,8 @@ def write_reconcile(
             if explained:
                 md.append(
                     f"Missing because the load simulation says they would fail ({len(explained)}): "
-                    f"{_keys(explained)}. Fix them in the source, or record why they're left out.\n"
+                    f"{_keys(explained)}. Fix them in the source, or add them to the exclusions list "
+                    f"with the reason they're left out.\n"
                 )
         elif r.missing:
             md.append(f"**Missing from Salesforce ({len(r.missing)}):** {_keys(r.missing)}\n")
@@ -178,9 +220,23 @@ def write_reconcile(
                 w.writerow([r.name, k, "", kind] + (["", ""] if show_values else []))
             for k in r.extra:
                 w.writerow([r.name, k, "", "EXTRA_RECORD"] + (["", ""] if show_values else []))
+            for k in r.excluded_but_loaded:
+                w.writerow([r.name, k, "", "EXCLUDED_BUT_LOADED"] + (["", ""] if show_values else []))
             for d in r.diffs:
                 w.writerow([r.name, d.key, d.field, d.kind]
                            + ([d.expected, d.actual] if show_values else []))
+
+
+def _chain_table(chain: Chain) -> list[str]:
+    lines = ["Count chain, step by step:\n", "| Step | Records | |", "| --- | ---: | --- |"]
+    for i, s in enumerate(chain.stages):
+        count = f"{s.count:,}" + (f" + {s.excluded:,} excluded" if s.excluded else "")
+        source = "measured" if s.measured else "reported"
+        prev = chain.stages[i - 1] if i else None
+        note = f"**differs from {prev.name}**" if prev and s.compared != prev.compared else ""
+        lines.append(f"| {s.name} ({source}) | {count} | {note} |")
+    lines.append("")
+    return lines
 
 
 def _keys(keys: list[str], limit: int = 20) -> str:

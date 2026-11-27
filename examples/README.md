@@ -9,6 +9,8 @@ mapped to Account and Contact. Every name, email and number is invented.
 | `describe/Account.json`, `describe/Contact.json` | Trimmed describes of the target objects, in the shape `sf sobject describe --json` returns |
 | `mapping.json` | Which column feeds which field |
 | `target/Account.csv`, `target/Contact.csv` | What Salesforce holds after the load, as `sfmc export` would save it |
+| `exclusions.csv` | One organization left out on purpose, with the reason |
+| `counts.csv` | Counts the member database reported, for the count chain |
 
 ## Problems planted in the source (found by `simulate`)
 
@@ -40,3 +42,20 @@ mapped to Account and Contact. Every name, email and number is invented.
 Everything else in `target/` is the source in the formats Salesforce exports (lowercased
 emails, ISO dates, `45.0` for `$45`, `true` for `Y`), and none of it shows up as a
 difference.
+
+## The count chain and exclusions
+
+```
+sfmc reconcile -m examples/mapping.json -t examples/target \
+  --exclusions examples/exclusions.csv --counts examples/counts.csv
+```
+
+The member database reports 29 people, but `legacy/people.csv` holds 28: one record was lost
+in the extract, and the chain breaks at the source CSV. A-1010 is on the exclusions list, so
+it isn't counted as missing; A-1009 isn't, so it still is.
+
+## Hand check
+
+```
+sfmc handcheck -m examples/mapping.json -t examples/target --size 3
+```

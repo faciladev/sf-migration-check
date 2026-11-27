@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 
+from .exclusions import Exclusions
 from .mapping import Project, Source, transform
 
 # What each code means, in the words used in the report.
@@ -23,6 +24,7 @@ CODES = {
     "DUPLICATE_KEY": "the migration key appears on more than one source record",
     "ORPHAN": "the parent this record points to isn't in the parent's source",
     "PARENT_FAILS": "the parent record would itself fail, so this one would too",
+    "PARENT_EXCLUDED": "the parent is on the exclusions list, so this record would have no parent",
 }
 
 
@@ -41,16 +43,21 @@ class ObjectSim:
     name: str
     total: int = 0
     clean: int = 0
+    excluded: int = 0
     failing_keys: set[str] = field(default_factory=set)
     issues: list[RowIssue] = field(default_factory=list)
     counts: Counter = field(default_factory=Counter)   # (field, code) -> records
 
     @property
     def ok(self) -> bool:
-        return self.total == self.clean
+        return self.total == self.clean + self.excluded
 
 
-def simulate(project: Project, sources: dict[str, Source]) -> dict[str, ObjectSim]:
+def simulate(
+    project: Project, sources: dict[str, Source], exclusions: Exclusions | None = None,
+) -> dict[str, ObjectSim]:
+    """Records on the exclusions list are counted as excluded and not checked."""
+    exclusions = exclusions or Exclusions()
     results: dict[str, ObjectSim] = {}
     source_keys = {
         name: {(r.get(o.source_key) or "").strip() for r in sources[name].rows}
@@ -67,6 +74,9 @@ def simulate(project: Project, sources: dict[str, Source]) -> dict[str, ObjectSi
 
         for i, row in enumerate(src.rows, start=1):
             t = transform(obj, row)
+            if t.key and t.key in exclusions.keys(obj.name):
+                res.excluded += 1
+                continue
             found: list[tuple[str, str, str, str | None]] = list(t.issues)
 
             if not t.key:
@@ -89,6 +99,8 @@ def simulate(project: Project, sources: dict[str, Source]) -> dict[str, ObjectSi
                     continue
                 if parent_key not in source_keys[spec.lookup]:
                     found.append((spec.target, "ORPHAN", CODES["ORPHAN"], parent_key))
+                elif parent_key in exclusions.keys(spec.lookup):
+                    found.append((spec.target, "PARENT_EXCLUDED", CODES["PARENT_EXCLUDED"], parent_key))
                 elif spec.lookup != obj.name and parent_key in results[spec.lookup].failing_keys:
                     found.append((spec.target, "PARENT_FAILS", CODES["PARENT_FAILS"], parent_key))
 

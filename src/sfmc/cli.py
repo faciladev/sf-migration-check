@@ -4,6 +4,7 @@
   sfmc simulate  --mapping M                      which records would fail, before loading
   sfmc export    --mapping M --org ALIAS          pull the migrated records after loading
   sfmc reconcile --mapping M --target-dir DIR     compare Salesforce with the source
+  sfmc handcheck --mapping M --target-dir DIR     a sample sheet for a person to check by hand
 
 Exit codes: 0 all checks pass, 1 problems found, 2 the inputs don't fit together.
 """
@@ -16,6 +17,7 @@ from pathlib import Path
 
 from . import __version__
 from .describe import ConfigError
+from .exclusions import load_exclusions
 from .mapping import load_project, mapped_fields, read_csv, read_sources
 
 
@@ -36,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("simulate", help="find the records Salesforce would refuse")
     common(s, "sfmc-report")
     s.add_argument("--show-values", action="store_true", help="include data values in the CSV")
+    s.add_argument("--exclusions", type=Path, help="CSV of records left out on purpose (object,key,reason)")
 
     e = sub.add_parser("export", help="export migrated records from an org (read-only)")
     e.add_argument("--mapping", "-m", required=True, type=Path)
@@ -50,6 +53,16 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--allow-extra", action="store_true",
                    help="don't fail on Salesforce records the migration didn't create")
     r.add_argument("--show-values", action="store_true", help="include data values in the CSV")
+    r.add_argument("--exclusions", type=Path, help="CSV of records left out on purpose (object,key,reason)")
+    r.add_argument("--counts", type=Path,
+                   help="CSV of counts reported at other steps (stage,object,count), for the count chain")
+
+    h = sub.add_parser("handcheck", help="write a sample of records for a person to check by hand")
+    common(h, "sfmc-report")
+    h.add_argument("--target-dir", "-t", required=True, type=Path, help="folder of <Object>.csv exports")
+    h.add_argument("--object", help="object to sample (default: the first parent in the mapping)")
+    h.add_argument("--size", type=int, default=5, help="records to sample (default 5)")
+    h.add_argument("--seed", type=int, help="random seed; give the same one to get the same records")
 
     args = p.parse_args(argv)
     try:
@@ -84,11 +97,13 @@ def _run(args) -> int:
 
     sources = read_sources(project)
 
+    exclusions = load_exclusions(getattr(args, "exclusions", None), project)
+
     if args.command == "simulate":
         from .report import simulate_summary, write_simulate
         from .simulate import simulate
 
-        results = simulate(project, sources)
+        results = simulate(project, sources, exclusions)
         write_simulate(results, args.out, show_values=args.show_values)
         print(simulate_summary(results))
         print(f"report: {args.out / 'simulate.md'}")
@@ -100,15 +115,44 @@ def _run(args) -> int:
 
         if args.sample is not None and args.sample < 1:
             raise ConfigError("--sample must be at least 1")
-        targets = {name: read_csv(args.target_dir / f"{name}.csv") for name in project.objects}
+        from .chain import build_chains, load_counts
         from .simulate import simulate
 
-        results = reconcile(project, sources, targets, sample=args.sample, seed=args.seed)
-        predicted = {name: r.failing_keys for name, r in simulate(project, sources).items()}
+        targets = _targets(args.target_dir, project)
+        results = reconcile(project, sources, targets, sample=args.sample, seed=args.seed,
+                            exclusions=exclusions)
+        predicted = {n: r.failing_keys for n, r in simulate(project, sources, exclusions).items()}
+        chains = None
+        if args.counts:
+            chains = build_chains(project, load_counts(args.counts, project), sources, targets,
+                                  {n: len(r.excluded) for n, r in results.items()})
         write_reconcile(results, args.out, allow_extra=args.allow_extra, sample=args.sample,
-                        show_values=args.show_values, predicted=predicted)
-        print(reconcile_summary(results, args.allow_extra, predicted))
+                        show_values=args.show_values, predicted=predicted, chains=chains)
+        print(reconcile_summary(results, args.allow_extra, predicted, chains))
         print(f"report: {args.out / 'reconcile.md'}")
-        return 0 if all(r.ok(args.allow_extra) for r in results.values()) else 1
+        ok = all(r.ok(args.allow_extra) for r in results.values())
+        ok = ok and all(c.ok for c in (chains or {}).values())
+        return 0 if ok else 1
+
+    if args.command == "handcheck":
+        import random
+
+        from .handcheck import hand_check, write_hand_check
+
+        if args.size < 1:
+            raise ConfigError("--size must be at least 1")
+        seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1, 10**6)
+        hc = hand_check(project, sources, _targets(args.target_dir, project),
+                        object_name=args.object, size=args.size, seed=seed)
+        sheet, guide = write_hand_check(hc, args.out)
+        print(f"{len(hc.keys)} {hc.object} records sampled (seed {seed}), {len(hc.rows)} rows to check")
+        print(f"sheet: {sheet}")
+        print(f"instructions: {guide}")
+        print("The sheet holds real data values. Keep it with the source data.")
+        return 0
 
     raise AssertionError(args.command)
+
+
+def _targets(target_dir: Path, project) -> dict:
+    return {name: read_csv(target_dir / f"{name}.csv") for name in project.objects}

@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from .describe import ConfigError
+from .exclusions import Exclusions
 from .mapping import Project, Source, transform
 from .values import DECIMAL_TYPES, ValueIssue, normalize
 
@@ -56,7 +57,10 @@ class ObjectRecon:
     source_records: int = 0
     target_records: int = 0
     matched: int = 0
-    missing: list[str] = field(default_factory=list)        # in source, not in Salesforce
+    missing: list[str] = field(default_factory=list)        # in source, not in Salesforce, not excluded
+    excluded: dict[str, str] = field(default_factory=dict)  # excluded and absent: key -> reason
+    excluded_but_loaded: list[str] = field(default_factory=list)
+    unknown_exclusions: list[str] = field(default_factory=list)  # excluded keys not in the source
     extra: list[str] = field(default_factory=list)          # in Salesforce, not in source
     duplicate_source_keys: list[str] = field(default_factory=list)
     duplicate_target_keys: list[str] = field(default_factory=list)
@@ -70,6 +74,7 @@ class ObjectRecon:
     def ok(self, allow_extra: bool = False) -> bool:
         return (
             not self.missing
+            and not self.excluded_but_loaded
             and (allow_extra or not self.extra)
             and not self.duplicate_source_keys
             and not self.duplicate_target_keys
@@ -86,7 +91,9 @@ def reconcile(
     *,
     sample: int | None = None,
     seed: int = 0,
+    exclusions: Exclusions | None = None,
 ) -> dict[str, ObjectRecon]:
+    exclusions = exclusions or Exclusions()
     for obj in project.objects.values():
         need = {"Id"} | {f.target for f in obj.fields}
         missing = need - set(targets[obj.name].header)
@@ -128,11 +135,15 @@ def reconcile(
         }
 
         # A key loaded twice is reported under duplicate_target_keys, not as missing.
-        res.missing = sorted(k for k in expected if tgt_counts[k] == 0)
+        reasons = exclusions.keys(obj.name)
+        res.missing = sorted(k for k in expected if tgt_counts[k] == 0 and k not in reasons)
+        res.excluded = {k: reasons[k] for k in sorted(reasons) if src_counts[k] and tgt_counts[k] == 0}
+        res.excluded_but_loaded = sorted(k for k in reasons if src_counts[k] and tgt_counts[k])
+        res.unknown_exclusions = sorted(k for k in reasons if not src_counts[k])
         res.extra = sorted(k for k in actual if k and k not in expected and src_counts[k] == 0)
         # A target record with a blank key came from somewhere other than the migration.
         res.extra += ["(blank key)"] * tgt_counts.get("", 0)
-        matched = sorted(k for k in expected if k in actual)
+        matched = sorted(k for k in expected if k in actual and k not in reasons)
         res.matched = len(matched)
 
         checked = set(matched)
