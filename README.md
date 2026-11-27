@@ -10,8 +10,8 @@ Two checks I want on every Salesforce data migration:
    left out.
 
 And one check a script can't do: a sheet of sampled records for a person to compare with
-the source system by hand, because a migration that attached records to the wrong person
-passes every automated check.
+the source system by hand, because a migration that attached records to the wrong parent
+(order lines to the wrong order, contacts to the wrong account) passes every automated check.
 
 I built the first version of these checks while moving about 9,000 member profiles from a
 legacy database into Salesforce. The pilot's first simulated load inserted 0 of 493 records
@@ -180,7 +180,7 @@ first. Excluded records are added back at the Salesforce step. Every count must 
 same records at the same moment: the same filter, and no refresh in between.
 
 **7. Check a sample by hand.** Suppose the extract joined a child table on the wrong column,
-so every education record hangs off the wrong person. The CSV, the counts, the lookups and
+so every order line hangs off the wrong order, or every contact off the wrong account. The CSV, the counts, the lookups and
 Salesforce all agree with each other, and all of them are wrong. Only a person looking at the
 source system's own screens sees it.
 

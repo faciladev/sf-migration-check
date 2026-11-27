@@ -1,9 +1,9 @@
 """A sheet for a person to check a few records by hand, against the source system itself.
 
-Every automated check can pass on a migration that attached records to the wrong person. If
+Every automated check can pass on a migration that attached records to the wrong parent. If
 the extract joined a child table on the wrong column, the source CSV, the counts and
 Salesforce all agree with each other, and all of them are wrong. Only someone looking at
-the source system's own screens notices that this education history isn't this person's.
+the source system's own screens notices that these order lines belong to a different order.
 
 So the sheet lists, for a random sample of records, every mapped field and every child record
 Salesforce links to each one, side by side with the extract. The checker opens each record in
