@@ -1,0 +1,11 @@
+org_id,org_name,kind,phone,website,zip,staff_count,annual_budget
+A-1001,Riverside Community Center,C,(312) 555-0141,https://riverside.example.org,60601,12,480000
+A-1002,Hillcrest Arts Collective,C,312-555-0177,,60614,4,95000
+A-1003,North Shore Academy,S,847.555.0102,https://nsa.example.edu,60201-1234,58,2750000
+A-1004,Elm Street Clinic,C,,,60302,3,61000
+A-1005,Lakeview Family Services,P,(773) 555-0190,https://lakeviewfs.example.org,60657,22,1310000
+A-1006,Cedar Grove Library,C,630-555-0123,,60137,6,150000
+A-1007,Brendan Park School,S,(708) 555-0166,,60402,31,1980000
+A-1008,Harbor Light Partners,P,,https://harborlight.example.org,60611,9,420000
+A-1009,,C,(815) 555-0109,,61101,2,40000
+A-1010,Prairie Hope Food Bank,X,309-555-0188,,61602,5,88000

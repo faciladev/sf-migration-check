@@ -1,0 +1,29 @@
+person_id,first_name,last_name,email,phone,dob,title,org_id,status,joined,dues_paid,no_email
+P-2001,Ruth,Alemu,Ruth.Alemu@example.org,312-555-1201,04/17/1979,Director,A-1001,A,2015-09-01,120,N
+P-2002,Daniel,Okafor,dokafor@example.org,,11/02/1985,Youth Director,A-1001,A,2019-01-15,60.00,N
+P-2003,Mariam,,mariam.t@example.org,,,Volunteer,A-1002,L,2012-03-10,,Y
+P-2004,Samuel,Price,sprice@example.edu,847-555-1300,07/30/1970,Principal,A-1003,A,2008-08-20,$250,N
+P-2005,Grace,Lindqvist,glindqvist@example.edu,,02/14/1990,Teacher,A-1003,A,2021-08-16,45,N
+P-2006,Tomas,Reyes,treyes@example.org,708-555-1444,,Board Member,A-1004,H,1998-05-01,,N
+P-2007,Jo,Mensah,jo.mensah@,,09/09/1992,Administrator,A-1004,A,2020-02-02,60,N
+P-2008,Helen,Park,hpark@example.org,773-555-1508,12/01/1968,Executive Director,A-1005,A,2004-06-30,250,N
+P-2009,Isaac,Moreau,imoreau@example.org,,03/22/1988,Case Manager,A-1005,A,2017-10-11,45,Y
+P-2010,Leah,Abara,leah.abara@example.org,630-555-1610,05/05/1975,Director,A-1006,A,2011-01-09,120,N
+P-2011,Nathan,Brooks,nbrooks@example.org,,08/19/1983,"Coordinator of Community Outreach, Neighborhood Partnerships, Volunteer Training and Seasonal Food Distribution Programs (North and West Sites)",A-1006,A,2016-04-04,45,N
+P-2012,Olivia,Chen,ochen@example.edu,708-555-1712,10/10/1981,Director of Admissions and Enrollment,A-1007,A,2013-07-07,90,N
+P-2013,Peter,Novak,pnovak@example.edu,,01/28/1964,Teacher,A-1007,L,2001-09-03,,N
+P-2014,Abigail,Stone,astone@example.org,,06/12/1995,Program Officer,A-1008,S,2022-05-23,45,N
+P-2015,Marcus,Bell,mbell@example.org,312-555-1815,02/02/1972,Board Chair,A-1008,A,2009-11-11,250,N
+P-2016,Hannah,Weiss,hweiss@example.org,,,Volunteer,A-1001,A,2023-01-08,,Y
+P-2017,Elias,Haile,ehaile@example.org,,04/04/1987,Counselor,A-1099,A,2018-03-19,60,N
+P-2018,Naomi,Fischer,nfischer@example.org,,07/07/1991,Program Lead,A-1002,A,2020-09-27,60,N
+P-2019,Caleb,Murray,cmurray@example.org,815-555-1919,12/24/1966,Director,A-1009,A,1995-06-18,120,N
+P-2020,Sara,Gebre,sgebre@example.org,,09/15/1984,Bookkeeper,A-1005,A,2014-02-14,75.50,N
+P-2021,Victor,Lang,vlang@example.edu,,03/03/1979,Coach,A-1003,H,2007-08-27,,N
+P-2022,Ruby,Owens,rowens@example.org,,10/31/1993,Volunteer Lead,A-1004,A,2019-04-21,60,N
+P-2022,Ruby,Owens,ruby.owens@example.org,,10/31/1993,Volunteer Lead,A-1004,A,2019-04-21,60,N
+P-2023,Joel,Kim,jkim@example.org,630-555-2323,05/25/1980,Treasurer,A-1006,A,2010-10-10,120,N
+P-2024,Esther,Banda,ebanda@example.edu,,08/08/1986,Counselor,A-1007,A,2015-01-12,60,N
+P-2025,Aaron,Dupont,adupont@example.org,,31/02/1980,Volunteer,A-1001,A,2020-06-06,,N
+P-2026,Miriam,Tesfaye,mtesfaye@example.org,312-555-2626,11/11/1977,Associate Director,A-1002,A,2006-12-03,120,N
+P-2027,Lucas,Ferreira,lferreira@example.org,,,Volunteer,A-1008,L,2016-08-08,,Y

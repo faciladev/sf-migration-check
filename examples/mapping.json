@@ -1,0 +1,61 @@
+{
+  "describe_dir": "describe",
+  "objects": {
+    "Account": {
+      "source": "legacy/organizations.csv",
+      "key": {
+        "source": "org_id",
+        "target": "Legacy_Id__c"
+      },
+      "fields": {
+        "Name": "org_name",
+        "Type": {
+          "column": "kind",
+          "translate": {
+            "C": "Community group",
+            "S": "School",
+            "P": "Partner"
+          }
+        },
+        "Phone": "phone",
+        "Website": "website",
+        "BillingPostalCode": "zip",
+        "NumberOfEmployees": "staff_count",
+        "AnnualRevenue": "annual_budget"
+      }
+    },
+    "Contact": {
+      "source": "legacy/people.csv",
+      "key": {
+        "source": "person_id",
+        "target": "Legacy_Id__c"
+      },
+      "fields": {
+        "FirstName": "first_name",
+        "LastName": "last_name",
+        "Email": "email",
+        "Phone": "phone",
+        "Birthdate": {
+          "column": "dob",
+          "date_format": "%m/%d/%Y"
+        },
+        "Title": "title",
+        "AccountId": {
+          "lookup": "Account",
+          "column": "org_id"
+        },
+        "Membership_Status__c": {
+          "column": "status",
+          "translate": {
+            "A": "Active",
+            "L": "Lapsed",
+            "H": "Honorary"
+          }
+        },
+        "Joined_On__c": "joined",
+        "Dues_Paid__c": "dues_paid",
+        "HasOptedOutOfEmail": "no_email"
+      }
+    }
+  }
+}

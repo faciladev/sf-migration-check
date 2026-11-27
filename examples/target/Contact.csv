@@ -1,0 +1,20 @@
+Id,Legacy_Id__c,FirstName,LastName,Email,Phone,Birthdate,Title,AccountId,Membership_Status__c,Joined_On__c,Dues_Paid__c,HasOptedOutOfEmail
+0035g00000001AAA,P-2001,Ruth,Alemu,ruth.alemu@example.org,312-555-1201,1979-04-17,Director,0015g00000001AAA,Active,2015-09-01,120.0,false
+0035g00000002AAA,P-2002,Daniel,Okafor,dokafor@example.org,,1985-11-02,Youth Director,0015g00000001AAA,Active,2019-01-15,60.0,false
+0035g00000004AAA,P-2004,Samuel,Price,sprice@example.edu,847-555-1300,1970-07-30,Principal,0015g00000003AAA,Active,2008-08-20,250.0,false
+0035g00000006AAA,P-2006,Tomas,Reyes,treyes@example.org,708-555-1444,,Board Member,0015g00000004AAA,Honorary,1998-05-01,,false
+0035g00000008AAA,P-2008,Helen,Park,hpark@example.org,773-555-1580,1968-12-01,Executive Director,0015g00000005AAA,Active,2004-06-30,250.0,false
+0035g00000009AAA,P-2009,Isaac,Moreau,imoreau@example.org,,1988-03-22,Case Manager,0015g00000005AAA,Active,2017-10-11,45.0,true
+0035g00000010AAA,P-2010,Leah,Abara,leah.abara@example.org,630-555-1610,1975-05-05,Director,0015g00000006AAA,Active,2011-01-09,120.0,false
+0035g00000012AAA,P-2012,Olivia,Chen,ochen@example.edu,708-555-1712,1981-10-10,Director of Admissions a,0015g00000007AAA,Active,2013-07-07,90.0,false
+0035g00000013AAA,P-2013,Peter,Novak,pnovak@example.edu,,1964-01-28,Teacher,0015g00000007AAA,Lapsed,2001-09-03,,false
+0035g00000015AAA,P-2015,Marcus,Bell,mbell@example.org,312-555-1815,1972-02-02,Board Chair,0015g00000005AAA,Active,2009-11-11,250.0,false
+0035g00000016AAA,P-2016,Hannah,Weiss,hweiss@example.org,,,Volunteer,0015g00000001AAA,Active,2023-01-08,,true
+0035g00000018AAA,P-2018,Naomi,Fischer,nfischer@example.org,,1991-07-07,Program Lead,0015g00000002AAA,Active,2020-09-27,60.0,false
+0035g00000020AAA,P-2020,Sara,Gebre,sgebre@example.org,,1984-09-15,Bookkeeper,0015g00000005AAA,Active,2014-02-14,,false
+0035g00000021AAA,P-2021,Victor,Lang,vlang@example.edu,,1979-03-03,Coach,0015g00000003AAA,Honorary,2007-08-27,,false
+0035g00000024AAA,P-2023,Joel,Kim,jkim@example.org,630-555-2323,1980-05-25,Treasurer,0015g00000006AAA,Active,2010-10-10,120.0,false
+0035g00000025AAA,P-2024,Esther,Banda,ebanda@example.edu,,1986-08-08,Counselor,0015g00000007AAA,Active,2015-01-12,60.0,false
+0035g00000027AAA,P-2026,Miriam,Tesfaye,mtesfaye@example.org,312-555-2626,1977-11-11,Associate Director,0015g00000002AAA,Active,2006-12-03,120.0,false
+0035g00000028AAA,P-2027,Lucas,Ferreira,lferreira@example.org,,,Volunteer,0015g00000008AAA,Lapsed,2016-08-08,,true
+0035g00000099AAA,P-9001,Test,User,test@example.org,,,,,Active,,,false

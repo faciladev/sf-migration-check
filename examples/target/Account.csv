@@ -1,0 +1,9 @@
+Id,Legacy_Id__c,Name,Type,Phone,Website,BillingPostalCode,NumberOfEmployees,AnnualRevenue
+0015g00000001AAA,A-1001,Riverside Community Center,Community group,(312) 555-0141,https://riverside.example.org,60601,12,480000.0
+0015g00000002AAA,A-1002,Hillcrest Arts Collective,Community group,312-555-0177,,60614,4,95000.0
+0015g00000003AAA,A-1003,North Shore Academy,School,847.555.0102,https://nsa.example.edu,60201-1234,58,2750000.0
+0015g00000004AAA,A-1004,Elm Street Clinic,Community group,,,60302,3,16000.0
+0015g00000005AAA,A-1005,Lakeview Family Services,Partner,(773) 555-0190,https://lakeviewfs.example.org,60657,22,1310000.0
+0015g00000006AAA,A-1006,Cedar Grove Library,Community group,630-555-0123,,60137,6,150000.0
+0015g00000007AAA,A-1007,Brendan Park School,School,(708) 555-0166,,60402,31,1980000.0
+0015g00000008AAA,A-1008,Harbor Light Partners,Partner,,https://harborlight.example.org,60611,9,420000.0

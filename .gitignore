@@ -1,0 +1,9 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+sfmc-report/
+# Real migration data never belongs in this repo.
+target/
+!examples/target/

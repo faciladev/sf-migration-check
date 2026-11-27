@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sf-migration-check"
+version = "0.1.0"
+description = "Check a Salesforce data migration before and after the load: predict which records will fail, then reconcile what landed against the source."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Fasil Hailu" }]
+keywords = ["salesforce", "data migration", "reconciliation", "data quality"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+]
+dependencies = []
+
+[project.scripts]
+sfmc = "sfmc.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/faciladev/sf-migration-check"
+
+[tool.setuptools.packages.find]
+where = ["src"]
